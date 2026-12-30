@@ -148,6 +148,8 @@ Enterprise-Knowledge-System-2.0/
 ├── eval_langsmith.py                 # LangSmith benchmark across all 5 RAG architectures
 ├── eval_models_langsmith.py          # LangSmith benchmark across 4 LLMs (hybrid_rerank_rag)
 ├── tune_hyperparams_langsmith.py     # LangSmith 4-config hyperparameter tuning sweep
+├── Dockerfile                        # Container image for backend deployment
+├── .dockerignore                     # Excludes secrets, venv, and local data from Docker builds
 ├── .env                              # Environment variables & API keys (gitignored)
 ├── .gitignore                        # Secret & artifact exclusion rules
 ├── requirements.txt                  # Python dependencies
@@ -409,6 +411,29 @@ npm run dev
 python eval_langsmith.py
 # Or evaluate specific architectures:
 python eval_langsmith.py --only hybrid_rag hybrid_reranker_rag agentic_hybrid_rag
+```
+
+---
+
+## 🐳 Future Deployment (Docker & Hugging Face Spaces)
+
+A [Dockerfile](Dockerfile) and [.dockerignore](.dockerignore) are included in the repository for containerized backend deployment.
+
+### Deploy Backend for Free on Hugging Face Spaces (Docker Space)
+Because the backend loads `all-MiniLM-L6-v2` + `PyTorch` + `ChromaDB` (~700–900 MB RAM), **Hugging Face Spaces (CPU Basic — Free 16 GB RAM, 2 vCPU, 50 GB disk)** is recommended over 512 MB free-tier hosts:
+
+1. Create a new Space at **[huggingface.co/new-space](https://huggingface.co/new-space)** with **Docker → Blank** and **CPU basic (free)**.
+2. Set the container port to **`7860`** (Hugging Face Spaces' default port) by updating `EXPOSE 7860` and `--port 7860` in `Dockerfile` (or setting `PORT=7860`).
+3. In **Space Settings → Variables and secrets**, add:
+   - **Secrets:** `GROQ_API_KEY`, `JWT_SECRET`, `FIREBASE_CREDENTIALS_JSON` *(single-line JSON from `backend/serviceAccountKey.json`)*, and optionally `LANGSMITH_API_KEY`.
+   - **Variables:** `ENV=production`, `GROQ_MODEL=qwen/qwen3.8-27b`, `RAG_MODE=hybrid_rerank`, `RAG_MIN_SCORE=0.35`, `CORS_ORIGINS=https://<your-frontend-domain>.vercel.app`.
+4. Push the repository to the Space's Git remote (or connect it). Your backend API will be live at `https://<your-username>-<space-name>.hf.space`.
+5. Deploy `frontend/` on **Vercel** (Root Directory: `frontend`, Build Command: `npm run build`, Output Directory: `dist`) with `VITE_API_BASE_URL=https://<your-username>-<space-name>.hf.space`.
+
+### Local Docker Test
+```bash
+docker build -t enterprise-knowledge-backend .
+docker run -p 8000:8000 --env-file .env enterprise-knowledge-backend
 ```
 
 ---
