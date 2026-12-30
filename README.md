@@ -43,7 +43,7 @@
 ## 📸 Screenshots
 
 ### Login — Clearance Card Authentication
-![Login Page](docs/screenshots/login_page.png)
+![Login Page](docs/screenshots/login_page_v2.jpg)
 
 ### Supervisor Welcome & Document Ingestion Console
 ![Supervisor Console](docs/screenshots/supervisor_welcome_v2.jpg)
